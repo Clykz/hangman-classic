@@ -3,11 +3,14 @@ package hangmanclassic
 import (
 	"bufio"
 	"log"
+	"math/rand"
 	"os"
+	"time"
 )
 
-func addwords() []string {
-	var words []string
+var words []string
+
+func addwords() {
 	f, err := os.Open("words.txt")
 	if err != nil {
 		log.Fatal(err)
@@ -20,5 +23,10 @@ func addwords() []string {
 	if err := scanner.Err(); err != nil {
 		log.Fatal(err)
 	}
-	return words
+}
+
+func random() string {
+	rand.Seed(time.Now().UnixNano())
+	randomIndex := rand.Intn(len(words))
+	return words[randomIndex]
 }
