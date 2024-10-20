@@ -71,3 +71,4 @@ func displayJosePosition(filePath string, attemptsLeft int) {
 func main() {
 	displayJosePosition("jose_positions.txt", 3)
 }
+.
