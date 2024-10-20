@@ -47,7 +47,7 @@ func displayJosePosition(filePath string, attemptsLeft int) {
 	defer file.Close()
 
 	scanner := bufio.NewScanner(file)
-	lines := []string{}
+	lines := []rune{}
 
 	for scanner.Scan() {
 		lines = append(lines, scanner.Text())
