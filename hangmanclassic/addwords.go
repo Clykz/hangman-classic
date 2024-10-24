@@ -10,8 +10,9 @@ import (
 	"time"
 )
 
-words := []string
-func addwords() {
+var words []string
+
+func Addwords() {
 	f, err := os.Open("words.txt")
 	if err != nil {
 		log.Fatal(err)
@@ -25,13 +26,15 @@ func addwords() {
 		log.Fatal(err)
 	}
 }
-func initializeWord(word string) []string {
+
+func InitializeWord(word string) []string {
 	currentWordState := make([]string, len(word))
 	for i := range currentWordState {
 		currentWordState[i] = "_"
 	}
 	return currentWordState
 }
+
 func InputUser() string {
 	scanner := bufio.NewScanner(os.Stdin)
 	scanner.Scan()
@@ -43,6 +46,7 @@ func GetRandomWord() string {
 	randomIndex := rand.Intn(len(words))
 	return words[randomIndex]
 }
+
 func FindLetter(word string, letter string) bool {
 	for _, char := range word {
 		if string(char) == letter {
@@ -50,4 +54,18 @@ func FindLetter(word string, letter string) bool {
 		}
 	}
 	return false
+}
+func UpdateWord(word string, currentWordState []string, letter string) bool {
+	found := false
+	for i, char := range word {
+		if string(char) == letter {
+			currentWordState[i] = letter
+			found = true
+		}
+	}
+	return found
+}
+func DisplayState(currentWordState []string, attempts int) {
+	fmt.Println("Current word state:", strings.Join(currentWordState, " "))
+	fmt.Println("Attempts left:", attempts)
 }
