@@ -2,15 +2,15 @@ package hangmanclassic
 
 import (
 	"bufio"
+	"fmt"
 	"log"
 	"math/rand"
 	"os"
+	"strings"
 	"time"
-	"fmt"
 )
 
-var words []string
-
+words := []string
 func addwords() {
 	f, err := os.Open("words.txt")
 	if err != nil {
@@ -25,49 +25,29 @@ func addwords() {
 		log.Fatal(err)
 	}
 }
+func initializeWord(word string) []string {
+	currentWordState := make([]string, len(word))
+	for i := range currentWordState {
+		currentWordState[i] = "_"
+	}
+	return currentWordState
+}
+func InputUser() string {
+	scanner := bufio.NewScanner(os.Stdin)
+	scanner.Scan()
+	return scanner.Text()
+}
 
-func random() string {
+func GetRandomWord() string {
 	rand.Seed(time.Now().UnixNano())
 	randomIndex := rand.Intn(len(words))
 	return words[randomIndex]
 }
-
-const (
-	positionHeight = 8 
-)
-
-func displayJosePosition(filePath string, attemptsLeft int) {
-	startLine := attemptsLeft * positionHeight
-
-	file, err := os.Open(filePath)
-	if err != nil {
-		fmt.Println("Error opening file:", err)
-		return
+func FindLetter(word string, letter string) bool {
+	for _, char := range word {
+		if string(char) == letter {
+			return true
+		}
 	}
-	defer file.Close()
-
-	scanner := bufio.NewScanner(file)
-	lines := []rune{}
-
-	for scanner.Scan() {
-		lines = append(lines, scanner.Text())
-	}
-
-	if err := scanner.Err(); err != nil {
-		fmt.Println("Error reading file:", err)
-		return
-	}
-
-	if startLine < 0 || startLine >= len(lines) {
-		fmt.Println("Invalid number of attempts. Please provide a number between 0 and 7.")
-		return
-	}
-
-	for i := startLine; i < startLine+positionHeight && i < len(lines); i++ {
-		fmt.Println(lines[i])
-	}
-}
-
-func main() {
-	displayJosePosition("jose_positions.txt", 3)
+	return false
 }
