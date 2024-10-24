@@ -51,3 +51,19 @@ func FindLetter(word string, letter string) bool {
 	}
 	return false
 }
+
+
+func UpdateWord(word string, currentWordState []string, letter string) bool {
+    found := false
+    for i, char := range word {
+        if string(char) == letter {
+            currentWordState[i] = letter
+            found = true
+        }
+    }
+    return found
+}
+func DisplayState(currentWordState []string, attempts int) {
+    fmt.Println("Current word state:", strings.Join(currentWordState, " "))
+    fmt.Println("Attempts left:", attempts)
+}
