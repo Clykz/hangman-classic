@@ -13,28 +13,47 @@ func main() {
         fmt.Println("Erreur lors du chargement des positions de hangman:", err)
         return
     }
-    hangmanclassic.HangmanPositions = hangmanPositions 
-    attempts := 10
+    hangmanclassic.HangmanPositions = hangmanPositions
     wordToGuess := hangmanclassic.GetRandomWord()
     currentWordState := hangmanclassic.InitializeWord(wordToGuess)
-    guessedLetters := []string{}
+    guessedWords := []string{}
+    attempts := 10
     for attempts > 0 {
         hangmanclassic.DisplayState(currentWordState, attempts)
-        fmt.Print("Devine la lettre: ")
-        letter := hangmanclassic.InputUser()
-        if hangmanclassic.FindLetter(strings.Join(guessedLetters, ""), letter) {
-            fmt.Println("Vous avez déjà deviné cette lettre.")
-            continue
-        }
-        guessedLetters = append(guessedLetters, letter)
-        if hangmanclassic.UpdateWord(wordToGuess, currentWordState, letter) {
-            fmt.Println("Bonne lettre!")
+        fmt.Print("Devine la lettre ou le mot: ")
+        guess := hangmanclassic.InputUser()
+        if len(guess) == 1 {
+            if hangmanclassic.FindLetter(strings.Join(guessedWords, ""), guess) {
+                fmt.Println("Vous avez déjà deviné cette lettre.")
+                continue
+            }
+            guessedWords = append(guessedWords, guess)
+            if hangmanclassic.UpdateWord(wordToGuess, currentWordState, guess) {
+                fmt.Println("Bonne lettre!")
+            } else {
+                attempts--
+                fmt.Println("Mauvaise lettre!")
+                if len(hangmanclassic.HangmanPositions) > 10-attempts {
+                    hangmanPosition := hangmanclassic.HangmanPositions[10-attempts]
+                    fmt.Println(hangmanPosition)
+                }
+            }
         } else {
-            attempts--
-            fmt.Println("Mauvaise lettre!")
-            if len(hangmanclassic.HangmanPositions) > 10-attempts {
-                hangmanPosition := hangmanclassic.HangmanPositions[10-attempts]
-                fmt.Println(hangmanPosition)
+            if hangmanclassic.Contains(guessedWords, guess) {
+                fmt.Println("Vous avez déjà deviné ce mot.")
+                continue
+            }
+            guessedWords = append(guessedWords, guess)
+            if guess == wordToGuess {
+                fmt.Println("Félicitations! Vous avez deviné le mot!")
+                return
+            } else {
+                attempts -= 2
+                fmt.Println("Mauvais mot!")
+                if len(hangmanclassic.HangmanPositions) > 10-attempts {
+                    hangmanPosition := hangmanclassic.HangmanPositions[10-attempts]
+                    fmt.Println(hangmanPosition)
+                }
             }
         }
         if strings.Join(currentWordState, "") == wordToGuess {

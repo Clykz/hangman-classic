@@ -26,7 +26,6 @@ func Addwords() {
 		log.Fatal(err)
 	}
 }
-
 func LoadHangmanPositions(filename string) ([]string, error) {
 	file, err := os.Open(filename)
 	if err != nil {
@@ -99,6 +98,14 @@ func UpdateWord(word string, currentWordState []string, letter string) bool {
 		}
 	}
 	return found
+}
+func Contains(slice []string, item string) bool {
+	for _, s := range slice {
+		if s == item {
+			return true
+		}
+	}
+	return false
 }
 func DisplayState(currentWordState []string, attempts int) {
 	fmt.Println("Current word state:", strings.Join(currentWordState, " "))
