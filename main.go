@@ -22,10 +22,6 @@ func main() {
         hangmanclassic.DisplayState(currentWordState, attempts)
         fmt.Print("Devine la lettre: ")
         letter := hangmanclassic.InputUser()
-        if len(letter) != 1 {
-            fmt.Println("Veuillez entrer une seule lettre.")
-            continue
-        }
         if hangmanclassic.FindLetter(strings.Join(guessedLetters, ""), letter) {
             fmt.Println("Vous avez déjà deviné cette lettre.")
             continue
