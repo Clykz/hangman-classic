@@ -1,5 +1,4 @@
 package hangmanclassic
-
 import (
 	"bufio"
 	"fmt"
@@ -9,8 +8,9 @@ import (
 	"strings"
 	"time"
 )
-
 var words []string
+var HangmanPositions []string
+
 
 func Addwords() {
 	f, err := os.Open("words.txt")
@@ -27,6 +27,33 @@ func Addwords() {
 	}
 }
 
+func LoadHangmanPositions(filename string) ([]string, error) {
+	file, err := os.Open(filename)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+
+	var positions []string
+	var position string
+	scanner := bufio.NewScanner(file)
+
+	lineCount := 0 
+	for scanner.Scan() {
+		position += scanner.Text() + "\n"
+		lineCount++
+		if lineCount == 8 {
+			positions = append(positions, position)
+			position = "" 
+			lineCount = 0 
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return nil, err
+	}
+	return positions, nil
+}
+
 func InitializeWord(word string) []string {
 	currentWordState := make([]string, len(word))
 	for i := range currentWordState {
@@ -34,19 +61,16 @@ func InitializeWord(word string) []string {
 	}
 	return currentWordState
 }
-
 func InputUser() string {
 	scanner := bufio.NewScanner(os.Stdin)
 	scanner.Scan()
 	return scanner.Text()
 }
-
 func GetRandomWord() string {
 	rand.Seed(time.Now().UnixNano())
 	randomIndex := rand.Intn(len(words))
 	return words[randomIndex]
 }
-
 func FindLetter(word string, letter string) bool {
 	for _, char := range word {
 		if string(char) == letter {
@@ -54,6 +78,17 @@ func FindLetter(word string, letter string) bool {
 		}
 	}
 	return false
+}
+func UpdateHangmanPosition(attempts int) {
+	positionIndex := 10 - attempts
+	if positionIndex < 0 {
+		positionIndex = len(HangmanPositions) - 1 
+	}
+	if positionIndex >= 0 && positionIndex < len(HangmanPositions) {
+		fmt.Println(HangmanPositions[positionIndex]) 
+	} else {
+		fmt.Println("No position found for this attempt.")
+	}
 }
 func UpdateWord(word string, currentWordState []string, letter string) bool {
 	found := false
