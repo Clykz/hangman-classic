@@ -16,6 +16,7 @@ func main() {
     hangmanclassic.HangmanPositions = hangmanPositions
     wordToGuess := hangmanclassic.GetRandomWord()
     currentWordState := hangmanclassic.InitializeWord(wordToGuess)
+	currentWordState[0] = string(wordToGuess[0])
     guessedWords := []string{}
     attempts := 10
     for attempts > 0 {
