@@ -52,7 +52,6 @@ func LoadHangmanPositions(filename string) ([]string, error) {
 	}
 	return positions, nil
 }
-
 func InitializeWord(word string) []string {
 	currentWordState := make([]string, len(word))
 	for i := range currentWordState {

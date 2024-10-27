@@ -23,6 +23,21 @@ func main() {
         hangmanclassic.DisplayState(currentWordState, attempts)
         fmt.Print("Devine la lettre ou le mot: ")
         guess := hangmanclassic.InputUser()
+		if guess == "" {
+            fmt.Println("Veuillez entrer une lettre ou un mot.")
+            continue
+		}
+		valid := true
+		for _, char := range guess {
+			if !('a' <= char && char <= 'z') && !('A' <= char && char <= 'Z') {
+				valid = false
+				break
+			}
+		}
+		if !valid {
+			fmt.Println("Veuillez entrer uniquement des lettres.")
+			continue
+		}
         if len(guess) == 1 {
             if hangmanclassic.FindLetter(strings.Join(guessedWords, ""), guess) {
                 fmt.Println("Vous avez déjà deviné cette lettre.")
