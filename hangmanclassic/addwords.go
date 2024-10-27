@@ -3,7 +3,6 @@ package hangmanclassic
 import (
 	"bufio"
 	"fmt"
-	"log"
 	"math/rand"
 	"os"
 	"strings"
@@ -13,33 +12,21 @@ import (
 var words []string            
 var HangmanPositions []string 
 
+// Addwords lit des mots à partir du fichier words.txt et les ajoute au slice words.
 func Addwords() {
-	f, err := os.Open("words.txt")
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer f.Close()
+	f, _ := os.Open("words.txt") // 
+	defer f.Close()             
 	scanner := bufio.NewScanner(f)
 	for scanner.Scan() {
 		words = append(words, scanner.Text()) 
 	}
-	if err := scanner.Err(); err != nil {
-		log.Fatal(err)
-	}
 }
-// Addwords lit des mots à partir d'un fichier et les ajoute au slice words.
-
+// LoadHangmanPositions lit les positions du pendu à partir d'un fichier et les retourne sous forme de slice.
 func LoadHangmanPositions(filename string) ([]string, error) {
-	file, err := os.Open(filename)
-	if err != nil {
-		return nil, err
-	}
-	defer file.Close()
-
+	file, _ := os.Open(filename)
 	var positions []string
 	var position string
 	scanner := bufio.NewScanner(file)
-
 	lineCount := 0 
 	for scanner.Scan() {
 		position += scanner.Text() + "\n" 
@@ -50,13 +37,9 @@ func LoadHangmanPositions(filename string) ([]string, error) {
 			lineCount = 0 
 		}
 	}
-	if err := scanner.Err(); err != nil {
-		return nil, err
-	}
 	return positions, nil
 }
-// LoadHangmanPositions lit les positions du pendu à partir d'un fichier et les retourne sous forme de slice.
-
+// InitializeWord crée un slice représentant l'état actuel du mot, rempli de underscores.
 func InitializeWord(word string) []string {
 	currentWordState := make([]string, len(word))
 	for i := range currentWordState {
@@ -64,22 +47,19 @@ func InitializeWord(word string) []string {
 	}
 	return currentWordState
 }
-// InitializeWord crée un slice représentant l'état actuel du mot, rempli de underscores.
-
+// InputUser lit une ligne d'entrée de l'utilisateur.
 func InputUser() string {
 	scanner := bufio.NewScanner(os.Stdin)
 	scanner.Scan()
 	return scanner.Text()
 }
-// InputUser lit une ligne d'entrée de l'utilisateur.
-
+// GetRandomWord retourne un mot aléatoire du slice words.
 func GetRandomWord() string {
 	rand.Seed(time.Now().UnixNano())
 	randomIndex := rand.Intn(len(words))
 	return words[randomIndex]
 }
-// GetRandomWord retourne un mot aléatoire du slice words.
-
+// FindLetter vérifie si une lettre est présente dans un mot donné.
 func FindLetter(word string, letter string) bool {
 	for _, char := range word {
 		if string(char) == letter {
@@ -88,8 +68,7 @@ func FindLetter(word string, letter string) bool {
 	}
 	return false
 }
-// FindLetter vérifie si une lettre est présente dans un mot donné.
-
+// UpdateHangmanPosition imprime la position actuelle du pendu en fonction du nombre de tentatives restantes.
 func UpdateHangmanPosition(attempts int) {
 	positionIndex := 10 - attempts
 	if positionIndex < 0 {
@@ -101,8 +80,7 @@ func UpdateHangmanPosition(attempts int) {
 		fmt.Println("Aucune position trouvée pour cette tentative.")
 	}
 }
-// UpdateHangmanPosition imprime la position actuelle du pendu en fonction du nombre de tentatives restantes.
-
+// UpdateWord met à jour l'état actuel du mot avec la lettre devinée si elle existe dans le mot.
 func UpdateWord(word string, currentWordState []string, letter string) bool {
 	found := false
 	for i, char := range word {
@@ -113,8 +91,7 @@ func UpdateWord(word string, currentWordState []string, letter string) bool {
 	}
 	return found
 }
-// UpdateWord met à jour l'état actuel du mot avec la lettre devinée si elle existe dans le mot.
-
+// Contains vérifie si un slice contient un élément spécifique.
 func Contains(slice []string, item string) bool {
 	for _, s := range slice {
 		if s == item {
@@ -123,10 +100,8 @@ func Contains(slice []string, item string) bool {
 	}
 	return false
 }
-// Contains vérifie si un slice contient un élément spécifique.
-
+// DisplayState affiche l'état actuel du mot et le nombre de tentatives restantes.
 func DisplayState(currentWordState []string, attempts int) {
 	fmt.Println("État actuel du mot :", strings.Join(currentWordState, " "))
 	fmt.Println("Tentatives restantes :", attempts)
 }
-// DisplayState imprime l'état actuel du mot et le nombre de tentatives restantes.

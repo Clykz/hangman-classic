@@ -6,15 +6,10 @@ import (
     "strings"
 )
 
-// initialisation
+// initialisation et boucle principale
 func main() {
     hangmanclassic.Addwords()
-    hangmanPositions, err := hangmanclassic.LoadHangmanPositions("hangman.txt")
-    if err != nil {
-        fmt.Println("Erreur lors du chargement des positions de hangman:", err)
-        return
-    }
-    hangmanclassic.HangmanPositions = hangmanPositions
+    hangmanclassic.HangmanPositions, _ = hangmanclassic.LoadHangmanPositions("hangman.txt")
     wordToGuess := hangmanclassic.GetRandomWord()
     currentWordState := hangmanclassic.InitializeWord(wordToGuess)
 	currentWordState[0] = string(wordToGuess[0])
@@ -29,6 +24,7 @@ func main() {
             continue
 		}
 		valid := true
+		// vérifie si les caractères entrés sont des lettres
 		for _, char := range guess {
 			if !('a' <= char && char <= 'z') && !('A' <= char && char <= 'Z') {
 				valid = false
@@ -91,4 +87,3 @@ func main() {
         }
     }
 }
-// boucle principale
