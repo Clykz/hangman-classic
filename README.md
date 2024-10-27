@@ -6,7 +6,7 @@ This project is a classic implementation of the Hangman game in the programming 
 
 ## How to download the project
 
-Clone the repository in VisulStudioCode with the following command:
+Clone the repository in VisulStudioCode in a new powershell terminal with the following command:
 
 git clone "url repo gitea"
 
