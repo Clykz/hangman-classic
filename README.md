@@ -8,7 +8,7 @@ This project is a classic implementation of the Hangman game in the programming 
 
 Clone the repository in VisulStudioCode with the following command:
 
-git clone <url repo gitea>
+git clone "url repo gitea"
 
 ## How to run the game
 
