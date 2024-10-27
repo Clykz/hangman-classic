@@ -6,6 +6,7 @@ import (
     "strings"
 )
 
+// initialisation
 func main() {
     hangmanclassic.Addwords()
     hangmanPositions, err := hangmanclassic.LoadHangmanPositions("hangman.txt")
@@ -90,3 +91,4 @@ func main() {
         }
     }
 }
+// boucle principale
