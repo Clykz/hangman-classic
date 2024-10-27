@@ -64,7 +64,7 @@ func InitializeWord(word string) []string {
 	}
 	return currentWordState
 }
-// InitializeWord crée un slice représentant l'état actuel du mot, rempli de underscores
+// InitializeWord crée un slice représentant l'état actuel du mot, rempli de underscores.
 
 func InputUser() string {
 	scanner := bufio.NewScanner(os.Stdin)
