@@ -7,19 +7,28 @@ import (
 )
 
 func main() {
+	// Load words and hangman positions
 	hangmanclassic.Addwords()
 	hangmanclassic.HangmanPositions, _ = hangmanclassic.LoadHangmanPositions("hangman.txt")
+	
+	// Get a random word to guess
 	wordToGuess := hangmanclassic.GetRandomWord()
+	
+	// Initialize the word state (with underscores)
 	currentWordState := hangmanclassic.InitializeWord(wordToGuess)
 	currentWordState[0] = string(wordToGuess[0])  // Reveal the first letter of the word
-	guessedWords := []string{}    // Keep track of guessed words
-	guessedLetters := []string{}  // Keep track of guessed letters
+	
+	// Track guessed words and letters
+	guessedWords := []string{}
+	guessedLetters := []string{}
 	attempts := 10
 
+	// Game loop
 	for attempts > 0 {
-		// Display the current state of the game
-		hangmanclassic.DisplayState(currentWordState, attempts, guessedLetters, guessedWords)
+		// Display the current game state
+		hangmanclassic.DisplayGuesses(currentWordState, attempts, guessedLetters, guessedWords)
 
+		// Prompt the user to guess a letter or a word
 		fmt.Print("Devine la lettre ou le mot: ")
 		guess := hangmanclassic.InputUser()
 		if guess == "" {

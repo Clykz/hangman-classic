@@ -122,7 +122,7 @@ func HandleLetterGuess(guess string, guessedLetters *[]string, wordToGuess strin
 	} else {
 		*attempts-- // Subtract one attempt for a wrong letter guess
 		fmt.Println("Mauvaise lettre!")
-		UpdateHangman(*attempts)
+		LoadHangmanPositionsAndDisplay(*attempts) // Call LoadHangmanPositions
 	}
 }
 
@@ -139,14 +139,46 @@ func HandleWordGuess(guess string, guessedWords *[]string, wordToGuess string, a
 	} else {
 		*attempts -= CalculateAttemptLoss(guess) // Subtract attempts based on the word length
 		fmt.Println("Mauvais mot!")
-		UpdateHangman(*attempts)
+		LoadHangmanPositionsAndDisplay(*attempts) // Call LoadHangmanPositions
 	}
 }
 
-// UpdateHangman updates the hangman drawing based on the number of attempts
-func UpdateHangman(attempts int) {
+// LoadHangmanPositionsAndDisplay loads the hangman stages and displays the current stage based on attempts
+func LoadHangmanPositionsAndDisplay(attempts int) {
+	// Ensure HangmanPositions is loaded before use
+	if len(HangmanPositions) == 0 {
+		var err error
+		HangmanPositions, err = LoadHangmanPositions("hangman.txt")
+		if err != nil {
+			fmt.Println("Erreur de chargement des positions du pendu :", err)
+			return
+		}
+	}
+
 	if len(HangmanPositions) > 10-attempts {
 		hangmanPosition := HangmanPositions[10-attempts]
 		fmt.Println(hangmanPosition)
+	}
+}
+
+// DisplayGuesses displays the guessed letters, guessed words, and the current state of the word
+func DisplayGuesses(currentWordState []string, attempts int, guessedLetters []string, guessedWords []string) {
+	// Display the current word state (e.g., a p p _ _)
+	fmt.Println("État actuel du mot :", strings.Join(currentWordState, " "))
+	// Display the remaining attempts
+	fmt.Println("Tentatives restantes :", attempts)
+
+	// Display guessed letters, if any
+	if len(guessedLetters) > 0 {
+		fmt.Println("Lettres déjà devinées :", strings.Join(guessedLetters, ", "))
+	} else {
+		fmt.Println("Aucune lettre devinée encore.")
+	}
+
+	// Display guessed words, if any
+	if len(guessedWords) > 0 {
+		fmt.Println("Mots déjà devinés :", strings.Join(guessedWords, ", "))
+	} else {
+		fmt.Println("Aucun mot deviné encore.")
 	}
 }
