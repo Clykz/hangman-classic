@@ -9,37 +9,39 @@ import (
 	"time"
 )
 
-var words []string            
-var HangmanPositions []string 
+var words []string            // Store the list of words
+var HangmanPositions []string // Store the hangman drawing stages
 
-// Addwords lit des mots à partir du fichier words.txt et les ajoute au slice words.
+// Addwords reads words from the file and adds them to the words slice
 func Addwords() {
-	f, _ := os.Open("words.txt") // 
-	defer f.Close()             
+	f, _ := os.Open("words.txt") // Open the words.txt file
+	defer f.Close()
 	scanner := bufio.NewScanner(f)
 	for scanner.Scan() {
-		words = append(words, scanner.Text()) 
+		words = append(words, scanner.Text()) // Add each word to the words slice
 	}
 }
-// LoadHangmanPositions lit les positions du pendu à partir d'un fichier et les retourne sous forme de slice.
+
+// LoadHangmanPositions reads the hangman positions from the file and returns them as a slice
 func LoadHangmanPositions(filename string) ([]string, error) {
 	file, _ := os.Open(filename)
 	var positions []string
 	var position string
 	scanner := bufio.NewScanner(file)
-	lineCount := 0 
+	lineCount := 0
 	for scanner.Scan() {
-		position += scanner.Text() + "\n" 
+		position += scanner.Text() + "\n"
 		lineCount++
-		if lineCount == 8 { 
+		if lineCount == 8 { // 8 lines per hangman stage
 			positions = append(positions, position)
-			position = "" 
-			lineCount = 0 
+			position = ""
+			lineCount = 0
 		}
 	}
 	return positions, nil
 }
-// InitializeWord crée un slice représentant l'état actuel du mot, rempli de underscores.
+
+// InitializeWord initializes the word state with underscores
 func InitializeWord(word string) []string {
 	currentWordState := make([]string, len(word))
 	for i := range currentWordState {
@@ -47,19 +49,22 @@ func InitializeWord(word string) []string {
 	}
 	return currentWordState
 }
-// InputUser lit une ligne d'entrée de l'utilisateur.
+
+// InputUser reads user input from the console
 func InputUser() string {
 	scanner := bufio.NewScanner(os.Stdin)
 	scanner.Scan()
 	return scanner.Text()
 }
-// GetRandomWord retourne un mot aléatoire du slice words.
+
+// GetRandomWord returns a random word from the words slice
 func GetRandomWord() string {
 	rand.Seed(time.Now().UnixNano())
 	randomIndex := rand.Intn(len(words))
 	return words[randomIndex]
 }
-// FindLetter vérifie si une lettre est présente dans un mot donné.
+
+// FindLetter checks if a letter exists in a word
 func FindLetter(word string, letter string) bool {
 	for _, char := range word {
 		if string(char) == letter {
@@ -68,30 +73,20 @@ func FindLetter(word string, letter string) bool {
 	}
 	return false
 }
-// UpdateHangmanPosition imprime la position actuelle du pendu en fonction du nombre de tentatives restantes.
-func UpdateHangmanPosition(attempts int) {
-	positionIndex := 10 - attempts
-	if positionIndex < 0 {
-		positionIndex = len(HangmanPositions) - 1 
-	}
-	if positionIndex >= 0 && positionIndex < len(HangmanPositions) {
-		fmt.Println(HangmanPositions[positionIndex]) 
-	} else {
-		fmt.Println("Aucune position trouvée pour cette tentative.")
-	}
-}
-// UpdateWord met à jour l'état actuel du mot avec la lettre devinée si elle existe dans le mot.
+
+// UpdateWord updates the current word state with the guessed letter
 func UpdateWord(word string, currentWordState []string, letter string) bool {
 	found := false
 	for i, char := range word {
 		if string(char) == letter {
-			currentWordState[i] = letter 
+			currentWordState[i] = letter
 			found = true
 		}
 	}
 	return found
 }
-// Contains vérifie si un slice contient un élément spécifique.
+
+// Contains checks if a slice contains an item
 func Contains(slice []string, item string) bool {
 	for _, s := range slice {
 		if s == item {
@@ -100,8 +95,58 @@ func Contains(slice []string, item string) bool {
 	}
 	return false
 }
-// DisplayState affiche l'état actuel du mot et le nombre de tentatives restantes.
-func DisplayState(currentWordState []string, attempts int) {
+
+// DisplayState displays the current word state, remaining attempts, and guessed letters/words
+func DisplayState(currentWordState []string, attempts int, guessedLetters []string, guessedWords []string) {
 	fmt.Println("État actuel du mot :", strings.Join(currentWordState, " "))
 	fmt.Println("Tentatives restantes :", attempts)
+	fmt.Println("Lettres déjà devinées :", strings.Join(guessedLetters, ", "))
+	fmt.Println("Mots déjà devinés :", strings.Join(guessedWords, ", "))
+}
+
+// CalculateAttemptLoss calculates how many attempts to subtract based on the guessed word length
+func CalculateAttemptLoss(guess string) int {
+	// Subtract attempts equal to the length of the guessed word
+	return len(guess)
+}
+
+// HandleLetterGuess handles a letter guess and updates the game state
+func HandleLetterGuess(guess string, guessedLetters *[]string, wordToGuess string, currentWordState []string, attempts *int) {
+	if Contains(*guessedLetters, guess) {
+		fmt.Println("Vous avez déjà deviné cette lettre.")
+		return
+	}
+	*guessedLetters = append(*guessedLetters, guess)
+	if UpdateWord(wordToGuess, currentWordState, guess) {
+		fmt.Println("Bonne lettre!")
+	} else {
+		*attempts-- // Subtract one attempt for a wrong letter guess
+		fmt.Println("Mauvaise lettre!")
+		UpdateHangman(*attempts)
+	}
+}
+
+// HandleWordGuess processes a word guess and updates the state.
+func HandleWordGuess(guess string, guessedWords *[]string, wordToGuess string, attempts *int, currentWordState []string) {
+	if Contains(*guessedWords, guess) {
+		fmt.Println("Vous avez déjà deviné ce mot.")
+		return
+	}
+	*guessedWords = append(*guessedWords, guess)
+	if guess == wordToGuess {
+		fmt.Println("Félicitations! Vous avez deviné le mot!")
+		return
+	} else {
+		*attempts -= CalculateAttemptLoss(guess) // Subtract attempts based on the word length
+		fmt.Println("Mauvais mot!")
+		UpdateHangman(*attempts)
+	}
+}
+
+// UpdateHangman updates the hangman drawing based on the number of attempts
+func UpdateHangman(attempts int) {
+	if len(HangmanPositions) > 10-attempts {
+		hangmanPosition := HangmanPositions[10-attempts]
+		fmt.Println(hangmanPosition)
+	}
 }
